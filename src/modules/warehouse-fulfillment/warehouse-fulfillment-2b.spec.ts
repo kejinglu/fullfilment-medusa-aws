@@ -63,8 +63,8 @@ function fixtureConfig(overrides?: Partial<WarehouseFulfillmentConfig>): Warehou
   }
 }
 
-describe("2B — label generator (text / easy)", () => {
-  it("includes order id, address, ship-from, tracking, weight", () => {
+describe("2B — ラベル生成（テキスト／簡易）", () => {
+  it("注文 ID・住所・出荷元・追跡番号・重量を含む", () => {
     const buf = buildTextShippingLabelBody({
       orderId: "order_01",
       customerAddress: "1 Main St, Tokyo",
@@ -81,19 +81,19 @@ describe("2B — label generator (text / easy)", () => {
   })
 })
 
-describe("2B — S3 object key pattern", () => {
-  it("uses labels/{year}/{month}/{order}_{fulfillment}.pdf (UTC)", () => {
+describe("2B — S3 オブジェクトキー形式", () => {
+  it("labels/{年}/{月}/{order}_{fulfillment}.pdf（UTC）", () => {
     const d = new Date(Date.UTC(2026, 3, 19))
     expect(buildLabelObjectKey("ord-1", "ful-2", d)).toBe("labels/2026/04/ord-1_ful-2.pdf")
   })
 
-  it("sanitizes slashes in ids for S3 keys", () => {
+  it("ID 内のスラッシュを S3 キー用にサニタイズする", () => {
     const d = new Date(Date.UTC(2026, 0, 1))
     expect(buildLabelObjectKey("a/b", "c/d", d)).toBe("labels/2026/01/a_b_c_d.pdf")
   })
 })
 
-describe("2B — createFulfillment + getLabelUrl", () => {
+describe("2B — createFulfillment と getLabelUrl", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date("2026-04-19T12:00:00.000Z") })
     vi.mocked(uploadShippingLabelObject).mockClear()
@@ -105,7 +105,7 @@ describe("2B — createFulfillment + getLabelUrl", () => {
     vi.clearAllMocks()
   })
 
-  it("uploads label, returns S3 URL in data and labels", async () => {
+  it("ラベルをアップロードし data と labels に S3 URL を返す", async () => {
     const service = new WarehouseFulfillmentProviderService({}, fixtureConfig())
     const order = {
       id: "order-xyz",
@@ -156,7 +156,7 @@ describe("2B — createFulfillment + getLabelUrl", () => {
     expect(res.labels[0].label_url).toBe(res.data.label_s3_object_url)
   })
 
-  it("getLabelUrl delegates to presigner with stored key", async () => {
+  it("getLabelUrl が保存キーでプリサイナに委譲する", async () => {
     const service = new WarehouseFulfillmentProviderService({}, fixtureConfig())
     await expect(
       service.getLabelUrl({ label_s3_key: "labels/2026/04/a_b.pdf" })
@@ -169,7 +169,7 @@ describe("2B — createFulfillment + getLabelUrl", () => {
     )
   })
 
-  it("throws when bucket missing on createFulfillment", async () => {
+  it("バケット未設定の createFulfillment は例外を投げる", async () => {
     const service = new WarehouseFulfillmentProviderService(
       {},
       fixtureConfig({ aws: { ...testConfigBaseAws(), s3Bucket: "" } })

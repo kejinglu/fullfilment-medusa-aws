@@ -1,0 +1,16 @@
+# =============================================================================
+# 前提（ホスト側。イメージ内では実行しない）
+# =============================================================================
+# 1. リポジトリを clone または開く
+# 2. fullfilment-medusa-aws に cd（このファイルと docker-compose.yml があるディレクトリ）
+# 3. そのディレクトリで: docker compose build && docker compose up -d
+# =============================================================================
+# LocalStack イメージを拡張し、init スクリプトを COPY で取り込む。
+# ホストの bind-mount に依存せず /etc/localstack/init/ready.d を使う。
+# =============================================================================
+
+FROM localstack/localstack:3.8
+
+COPY docker/localstack-init/ready.d/ /etc/localstack/init/ready.d/
+
+RUN chmod +x /etc/localstack/init/ready.d/*.sh 2>/dev/null || true

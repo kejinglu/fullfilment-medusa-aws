@@ -1,0 +1,22 @@
+# LocalStack（S3 + SQS）
+#
+# ビルド前: リポジトリを clone または開き、次に移動:
+#   cd fullfilment-medusa-aws
+# （このディレクトリに docker-compose.yml と Dockerfile.localstack があること）
+#
+# 実行: docker compose build && docker compose up -d
+# 起動後: README の「LocalStack」に従い .env を設定
+
+services:
+  localstack:
+    build:
+      context: .
+      dockerfile: Dockerfile.localstack
+    container_name: fulfillment-medusa-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: s3,sqs
+      AWS_DEFAULT_REGION: us-east-1
+      LOCALSTACK_S3_BUCKET: medusa-labels
+      LOCALSTACK_SQS_QUEUE: fulfillment-events.fifo

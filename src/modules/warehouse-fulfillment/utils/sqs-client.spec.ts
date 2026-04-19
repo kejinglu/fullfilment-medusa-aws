@@ -8,18 +8,18 @@ import {
   sendJsonMessageWithBackoff,
 } from "./sqs-client"
 
-describe("sqs-client", () => {
+describe("sqs-client（SQS 送信ユーティリティ）", () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
-  it("isFifoQueueUrl detects .fifo suffix", () => {
+  it("isFifoQueueUrl が .fifo 接尾辞を判定する", () => {
     expect(isFifoQueueUrl("https://sqs.us-east-1.amazonaws.com/123/standard")).toBe(false)
     expect(isFifoQueueUrl("https://sqs.us-east-1.amazonaws.com/123/my-queue.fifo")).toBe(true)
   })
 
-  it("includes FIFO attributes for .fifo queues", async () => {
+  it("FIFO キューでは MessageGroupId 等を付与する", async () => {
     const send = vi.fn().mockResolvedValue({})
     const client = { send } as unknown as SQSClient
     await sendJsonMessageWithBackoff({
@@ -33,7 +33,7 @@ describe("sqs-client", () => {
     expect(cmd.input.MessageDeduplicationId).toEqual(expect.any(String))
   })
 
-  it("omits FIFO attributes for standard queues", async () => {
+  it("標準キューでは FIFO 用属性を付けない", async () => {
     const send = vi.fn().mockResolvedValue({})
     const client = { send } as unknown as SQSClient
     await sendJsonMessageWithBackoff({
@@ -47,7 +47,7 @@ describe("sqs-client", () => {
     expect(cmd.input.MessageDeduplicationId).toBeUndefined()
   })
 
-  it("retries up to SQS_SEND_MAX_ATTEMPTS with exponential backoff delays", async () => {
+  it("指数バックオフで最大 SQS_SEND_MAX_ATTEMPTS 回までリトライする", async () => {
     vi.useFakeTimers()
     const send = vi
       .fn()
@@ -67,7 +67,7 @@ describe("sqs-client", () => {
     expect(send).toHaveBeenCalledTimes(SQS_SEND_MAX_ATTEMPTS)
   })
 
-  it("throws after max attempts (real timers for sleep)", async () => {
+  it("最大試行後は失敗する（実タイマーで sleep）", async () => {
     const send = vi.fn().mockRejectedValue(new Error("always"))
     const client = { send } as unknown as SQSClient
 

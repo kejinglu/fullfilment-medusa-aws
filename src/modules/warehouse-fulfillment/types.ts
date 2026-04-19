@@ -69,6 +69,8 @@ export interface WarehouseFulfillmentConfig {
     secretAccessKey: string
     s3Bucket: string
     sqsQueueUrl: string
+    /** LocalStack 等のカスタムエンドポイント（例: `http://localhost:4566`）。指定時は S3 を path-style で利用 */
+    endpoint?: string
   }
   shipping: {
     weightTiers: WeightTier[]
@@ -83,7 +85,7 @@ export interface FulfillmentEventPayload {
   warehouseId: string
   items: { variantId: string; quantity: number }[]
   timestamp: string
-  /** Light order context (2C easy) */
+  /** 注文の補足情報（2C） */
   currencyCode?: string
   orderEmail?: string
   orderDisplayId?: number

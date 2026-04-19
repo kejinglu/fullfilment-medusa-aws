@@ -16,6 +16,7 @@ function awsConfigFromEnv(): WarehouseFulfillmentConfig["aws"] {
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "",
     s3Bucket: process.env.S3_LABEL_BUCKET ?? "",
     sqsQueueUrl: process.env.SQS_FULFILLMENT_QUEUE_URL ?? "",
+    endpoint: process.env.AWS_ENDPOINT_URL?.trim() || undefined,
   }
 }
 
@@ -26,7 +27,7 @@ function strData(data: Record<string, unknown> | null | undefined, key: string):
 
 /**
  * GET /store/fulfillments/:id/label
- * 2D: signed label URL for the authenticated customer when they own the order tied to this fulfillment.
+ * 2D: 認証済み顧客が当該注文の所有者のとき、ラベル用の署名付き S3 URL を返す。
  */
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse): Promise<void> => {
   const fulfillmentId = req.params.id

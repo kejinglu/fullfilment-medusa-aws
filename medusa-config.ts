@@ -1,3 +1,4 @@
+/** Medusa 設定例: 倉庫フルフィルメントプロバイダーと AWS オプション */
 import { defineConfig } from "@medusajs/framework/utils"
 
 module.exports = defineConfig({
@@ -20,6 +21,8 @@ module.exports = defineConfig({
                 secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
                 s3Bucket: process.env.S3_LABEL_BUCKET,
                 sqsQueueUrl: process.env.SQS_FULFILLMENT_QUEUE_URL,
+                /** LocalStack 等: `AWS_ENDPOINT_URL`（例 http://localhost:4566） */
+                endpoint: process.env.AWS_ENDPOINT_URL || undefined,
               },
               shipping: {
                 homeCountryCode: "JP",

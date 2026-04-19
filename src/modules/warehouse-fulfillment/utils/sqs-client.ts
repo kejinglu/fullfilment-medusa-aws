@@ -2,7 +2,7 @@ import { SendMessageCommand, SQSClient } from "@aws-sdk/client-sqs"
 
 import type { WarehouseFulfillmentConfig } from "../types"
 
-/** Total send attempts (initial try + retries), per assignment “最大3回”. */
+/** 送信試行回数の上限（初回＋リトライ、課題の「最大3回」に相当） */
 export const SQS_SEND_MAX_ATTEMPTS = 3
 
 const BASE_BACKOFF_MS = 100
@@ -12,8 +12,14 @@ function sleep(ms: number): Promise<void> {
 }
 
 export function createSqsClient(aws: WarehouseFulfillmentConfig["aws"]): SQSClient {
+  const endpoint = aws.endpoint?.trim()
   return new SQSClient({
     region: aws.region,
+    ...(endpoint
+      ? {
+          endpoint,
+        }
+      : {}),
     credentials:
       aws.accessKeyId && aws.secretAccessKey
         ? { accessKeyId: aws.accessKeyId, secretAccessKey: aws.secretAccessKey }
@@ -21,7 +27,7 @@ export function createSqsClient(aws: WarehouseFulfillmentConfig["aws"]): SQSClie
   })
 }
 
-/** FIFO queues use `.fifo` suffix in the queue name segment of the URL. */
+/** キュー URL の末尾が `.fifo` なら FIFO キューとみなす */
 export function isFifoQueueUrl(queueUrl: string): boolean {
   const last = queueUrl.split("/").pop() ?? ""
   return last.endsWith(".fifo")
@@ -32,14 +38,14 @@ function fifoDeduplicationId(): string {
 }
 
 /**
- * Sends a JSON message with exponential backoff on failure (max {@link SQS_SEND_MAX_ATTEMPTS} attempts).
- * For FIFO queues, sets `MessageGroupId` (order-scoped) and `MessageDeduplicationId`.
+ * 失敗時は指数バックオフで再試行し、最大 {@link SQS_SEND_MAX_ATTEMPTS} 回まで JSON を送信する。
+ * FIFO キューでは `MessageGroupId`（注文単位）と `MessageDeduplicationId` を付与する。
  */
 export async function sendJsonMessageWithBackoff(params: {
   client: SQSClient
   queueUrl: string
   body: Record<string, unknown>
-  /** Required for FIFO; should be order id for ordering guarantee. */
+  /** FIFO 用。順序保証のため注文 ID を渡す */
   messageGroupId?: string
 }): Promise<void> {
   const fifo = isFifoQueueUrl(params.queueUrl)

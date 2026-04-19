@@ -1,5 +1,5 @@
 /**
- * Easy (text-based) shipping label for 2B — plain UTF-8 body stored under a `.pdf` key in S3.
+ * 2B テキストラベル。UTF-8 本文を S3 上では `.pdf` 拡張子のキーで保存する想定。
  */
 
 export type ShippingLabelContentInput = {

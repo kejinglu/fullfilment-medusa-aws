@@ -5,7 +5,7 @@ import type { WarehouseFulfillmentConfig } from "../types"
 
 export const LABEL_SIGNED_URL_TTL_SECONDS = 15 * 60
 
-/** `labels/{year}/{month}/{order_id}_{fulfillment_id}.pdf` (UTC month, zero-padded). */
+/** S3 キー: `labels/{年}/{月}/{order_id}_{fulfillment_id}.pdf`（UTC・月はゼロ埋め） */
 export function buildLabelObjectKey(
   orderId: string,
   fulfillmentId: string,
@@ -18,8 +18,17 @@ export function buildLabelObjectKey(
   return `labels/${y}/${m}/${safeOrder}_${safeFulfillment}.pdf`
 }
 
-export function publicObjectUrl(bucket: string, region: string, key: string): string {
+export function publicObjectUrl(
+  bucket: string,
+  region: string,
+  key: string,
+  endpoint?: string
+): string {
   const encodedKey = key.split("/").map(encodeURIComponent).join("/")
+  if (endpoint) {
+    const base = endpoint.replace(/\/$/, "")
+    return `${base}/${bucket}/${encodedKey}`
+  }
   if (region === "us-east-1") {
     return `https://${bucket}.s3.amazonaws.com/${encodedKey}`
   }
@@ -27,8 +36,15 @@ export function publicObjectUrl(bucket: string, region: string, key: string): st
 }
 
 export function createS3Client(aws: WarehouseFulfillmentConfig["aws"]): S3Client {
+  const endpoint = aws.endpoint?.trim()
   return new S3Client({
     region: aws.region,
+    ...(endpoint
+      ? {
+          endpoint,
+          forcePathStyle: true,
+        }
+      : {}),
     credentials:
       aws.accessKeyId && aws.secretAccessKey
         ? { accessKeyId: aws.accessKeyId, secretAccessKey: aws.secretAccessKey }

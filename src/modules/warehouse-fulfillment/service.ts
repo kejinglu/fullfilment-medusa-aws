@@ -269,7 +269,12 @@ class WarehouseFulfillmentProviderService extends AbstractFulfillmentProviderSer
       body: labelBody,
     })
 
-    const objectUrl = publicObjectUrl(bucket, this.options_.aws.region, key)
+    const objectUrl = publicObjectUrl(
+      bucket,
+      this.options_.aws.region,
+      key,
+      this.options_.aws.endpoint
+    )
 
     const warehouseId = String(fulfillment.location_id ?? "default")
     const lineItems = eventLineItemsForCreated(order, items ?? [])

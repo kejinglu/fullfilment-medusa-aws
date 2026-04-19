@@ -58,12 +58,12 @@ function fixtureConfig(overrides?: Partial<WarehouseFulfillmentConfig>): Warehou
   }
 }
 
-describe("2C — SQS from fulfillment service", () => {
+describe("2C — フルフィルメントサービスからの SQS", () => {
   beforeEach(() => {
     vi.mocked(sendJsonMessageWithBackoff).mockClear()
   })
 
-  it("createFulfillment publishes FULFILLMENT_CREATED with order-based messageGroupId", async () => {
+  it("createFulfillment が FULFILLMENT_CREATED を注文ベースの messageGroupId で送る", async () => {
     vi.useFakeTimers({ now: new Date("2026-04-19T12:00:00.000Z") })
     const service = new WarehouseFulfillmentProviderService({}, fixtureConfig())
 
@@ -124,7 +124,7 @@ describe("2C — SQS from fulfillment service", () => {
     vi.useRealTimers()
   })
 
-  it("cancelFulfillment publishes FULFILLMENT_CANCELLED", async () => {
+  it("cancelFulfillment が FULFILLMENT_CANCELLED を送る", async () => {
     const service = new WarehouseFulfillmentProviderService({}, fixtureConfig())
     await service.cancelFulfillment({
       fulfillment_id: "ful-x",
@@ -146,7 +146,7 @@ describe("2C — SQS from fulfillment service", () => {
     )
   })
 
-  it("skips SQS when queue URL is empty", async () => {
+  it("キュー URL が空のときは SQS を送らない", async () => {
     const service = new WarehouseFulfillmentProviderService(
       {},
       fixtureConfig({ aws: { ...testConfigBaseAws(), sqsQueueUrl: "" } })
