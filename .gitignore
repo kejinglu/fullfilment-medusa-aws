@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build / compiled output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment (never commit secrets — keep .env.example only)
+.env
+.env.local
+.env.*.local
+
+# Logs & debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE / editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Vitest (if cache appears locally)
+.cache/
+
+# Optional: Medusa / misc
+.medusa/

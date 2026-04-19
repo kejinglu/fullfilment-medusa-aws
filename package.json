@@ -1,0 +1,29 @@
+{
+  "name": "fullfilment-medusa-aws",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Warehouse fulfillment module (Medusa) with AWS-oriented configuration",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1032.0",
+    "@aws-sdk/client-sqs": "^3.1032.0",
+    "@aws-sdk/s3-request-presigner": "^3.1032.0",
+    "uuid": "^11.1.0"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": ">=2.0.0"
+  },
+  "devDependencies": {
+    "@medusajs/framework": "^2.13.6",
+    "typescript": "^5.7.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
